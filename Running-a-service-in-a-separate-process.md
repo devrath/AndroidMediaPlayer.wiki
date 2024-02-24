@@ -5,18 +5,26 @@
 * So we can make the service run in a different process and by doing so, Even if the activity is destroyed and the service that is involved in the different process is not destroyed.
 
 ### `How Android picks which process to kill`
-_**Android has a method that determines which process to kill first and which to kill last.**_
+* _**Android has a method that determines which process to kill first and which to kill last.**_
+* _**First no is the last to be killed and 5th is the first to be killed by the OS**_
 
-`1` **Foreground Processes**
-  * These are the processes that are lastly to be killed 
+
+`1` _**Foreground Processes**_
+  * These are the processes that are last to be killed. 
   * This is a type of process that the user is currently interacting with.
   * When we are interacting with the app by clicking buttons, We consider this app process to be the foreground process.
 
-`2`.  
+`2` _**Visible Processes**_
+  * These are the processes that do not have the foreground components but still affect the user.
+  * Activity in the pause state would be running in a visible process.
 
-`3`.  
+`3` _**Service Processes**_
+  * This is for process running started processes.
 
-`4`.  
+`4` _**Background Processes**_
+  * If our activity is not visible, Then our process is a background process.
 
-`5`.  </br>
+`5`_**Empty Processes**_
+  * An empty process is what is left after all the components of the app are destroyed.
+  * It's just used for caching.
 
