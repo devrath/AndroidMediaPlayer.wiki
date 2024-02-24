@@ -6,11 +6,11 @@
 
 ### `How Android picks which process to kill`
 * _**Android has a method that determines which process to kill first and which to kill last.**_
-* _**First no is the last to be killed and 5th is the first to be killed by the OS**_
+* _**1st no is the last to be killed and 5th is the first to be killed by the OS**_
 
 
 `1` _**Foreground Processes**_
-  * These are the processes that are last to be killed. 
+  * These are the last processes to be killed. 
   * This is a type of process that the user is currently interacting with.
   * When we are interacting with the app by clicking buttons, We consider this app process to be the foreground process.
 
