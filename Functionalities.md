@@ -3,7 +3,7 @@
 | **`𝙲𝚘𝚗𝚝𝚎𝚗𝚝𝚜`** |
 | ---------- |
 | [`Function-1` --> `Enabling simple communication with server and client`](https://github.com/devrath/AndroidMediaPlayer/wiki/Functionalities#function-1----enabling-simple-communication-with-server-and-client) |
-| [`Function-2` --> `Keeping service running when the client is not in the foreground`]() |
+| [`Function-2` --> `Keeping service running when the client is not in the foreground`](https://github.com/devrath/AndroidMediaPlayer/wiki/Functionalities#function-2----keeping-service-running-when-the-client-is-not-in-the-foreground) |
 
 </div>
 
