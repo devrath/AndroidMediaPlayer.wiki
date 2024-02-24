@@ -1,12 +1,20 @@
+<div align="center">
+  
+| **`𝙲𝚘𝚗𝚝𝚎𝚗𝚝𝚜`** |
+| ---------- |
+| [`Function-1` --> `Enabling simple communication with server and client`]() |
+| [`Function-2` --> `Keeping service running when the client is not in the foreground`]() |
 
-### `Function-1`** `Enabling simple communication with server and client`
+</div>
+
+### `Function-1` --> `Enabling simple communication with server and client`
 * `Branch` -> `step_1_connecting_client_and_server`
 * `Observation`
    * Service is playing when clicked play
 * `Drawback`
    * When you minimize the app the service is stopped because `Unbind` is called. We should be able to play the service even though we minimize the app. 
   
-### `Function-2`** `Keeping service running when the client is not in the foreground`
+### `Function-2` --> `Keeping service running when the client is not in the foreground`
 * `Branch` -> `step_2_started_plus_bound`
 * `Observation`
    * In the `function-1` we note that when we minimize the app, The `unbind` is called so the service is destroyed, And the player stops playing
