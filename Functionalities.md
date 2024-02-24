@@ -4,7 +4,7 @@
 | ---------- |
 | [`Function-1` --> `Enabling simple communication with server and client`](https://github.com/devrath/AndroidMediaPlayer/wiki/Functionalities#function-1----enabling-simple-communication-with-server-and-client) |
 | [`Function-2` --> `Keeping service running when the client is not in the foreground`](https://github.com/devrath/AndroidMediaPlayer/wiki/Functionalities#function-2----keeping-service-running-when-the-client-is-not-in-the-foreground) |
-| [`Function-2` --> `Running the service in a separate process`](https://github.com/devrath/AndroidMediaPlayer/wiki/Functionalities#function-2----running-the-service-in-a-separate-process) |
+| [`Function-3` --> `Running the service in a separate process`](https://github.com/devrath/AndroidMediaPlayer/wiki/Functionalities#function-2----running-the-service-in-a-separate-process) |
 
 </div>
 
@@ -26,5 +26,5 @@
 * `Drawback`
    * When you minimize the app service and kill the app the service is stopped, We should be able to play the service even if the app is killed once the service is started
 
-### `Function-2` --> `Running the service in a separate process`
+### `Function-3` --> `Running the service in a separate process`
 * `Branch` -> `step_3_using_seperate_process`
