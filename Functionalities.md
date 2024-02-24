@@ -23,4 +23,7 @@
    * So when we open the client again, The client must be able to bind to the same service again and we can control the service.
    * We can achieve this by starting our service and not stopping service until the player is completely done playing. 
 * `Drawback`
-   * When you minimize the app the service and kill the app the service is stopped, We should be able to play the service even if the app is killed once the service is started
+   * When you minimize the app service and kill the app the service is stopped, We should be able to play the service even if the app is killed once the service is started
+
+### `Function-2` --> `Running the service in a separate process`
+* `Branch` -> `step_3_using_seperate_process`
