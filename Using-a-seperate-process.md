@@ -41,4 +41,14 @@ onServiceConnected(ComponentName name , IBinder binder){
 ```
 7. The above message will be sent to the handler that we have defined in a separate process for handling.
 
-#### `Sending the message from Activity to service and Back in both direction`
+#### `Sending the message from Activity to service and Back in both directions`
+Somehow we need a way to send messages back to the activity. This is achieved using the property of the message called `message.replyTo()` which helps us send `messengers` attached to messages.
+1. Create a `handler` for our `activity`.
+2. Then create a `Messenger` using the `handler`.
+3. Then send that `messenger` to the `service` using the `message`.
+```kotlin
+mActivityMessenger = new Messenger(Handler())
+Message msg = Message.obtain()
+msg.replyTo = mActivityMessenger
+mServiceMessenger.send(msg)
+```
