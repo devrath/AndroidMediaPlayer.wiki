@@ -15,8 +15,30 @@ By the below way, a `messenger` can be passed between the `Activity` and `Servic
 * A `messenger` can be created from a `binder`.
 
 ## `How it works`
-* Create a `Handler` to handle the messages to be sent into `Service`.
+#### `Sending the message just from Activity to Service in one Direction`
+1. Create a `Handler` to handle the messages to be sent into `Service`.
+2. Then create a new `messenger` object in the `service`.
+3. Next pass the `handler` reference into the `service` class
+4. Then we return the `messenger` as `binder` in the `onBind` method.
 
+_**Service**_
+```kotlin
+mMessenger = Messenger(handler)
 
+onBind(){
+  return mMessenger.getBinder()
+}
+```
+5. Now we can recreate the `messenger` in the `onServiceConnected()` method using the `iBinder` reference.
+6. We can now create a message object and pass the `message` to the `messenger`
+_**Activity**_
+```kotlin
+onServiceConnected(ComponentName name , IBinder binder){
+  mServiceMessenger = new Messenger(binder)
+  Message msg = Message.obtain()
+  mServiceMessenger.send(msg)
+}
+```
+7. The above message will be sent to the handler that we have defined in a separate process for handling.
 
-
+#### `Sending the message from Activity to service and Back in both direction`
