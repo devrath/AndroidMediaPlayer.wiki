@@ -1,0 +1,298 @@
+## `Background`
+* We need the media to be playing when we minimize the application and navigate to another application
+* Here our service will not be stopped until the music completes
+
+
+## `Code`
+
+Notice what we have done in the `onStartCommand()` of the over-ridden service method. 
+
+**PlayerService.kt**
+```kotlin
+class PlayerService : Service() {
+
+    private lateinit var player : MediaPlayer
+    private val context : Context by lazy { this }
+
+    private val mBinder : IBinder = LocalBinder()
+
+    /**
+     * < ************************** > Service Methods < **************************>
+     */
+
+    override fun onCreate() {
+        initOnCreate()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? {
+        return initOnBind()
+    }
+
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        return initOnStartCommand()
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        initOnUnBind()
+        return super.onUnbind(intent)
+    }
+
+
+    override fun onDestroy() {
+        initOnDestroy()
+        super.onDestroy()
+    }
+    /**
+     * < ************************** > Service Methods < **************************>
+     */
+
+
+
+    /**
+     * < ************************** > Init Methods < *****************************>
+     */
+
+    private fun initOnCreate() {
+        Log.d(APP_TAG, "PlayerService - onCreate is called")
+        // Initialize the media player - Because its called only once during the lifecycle of the player
+        player = MediaPlayer.create(context,R.raw.demo_music)
+    }
+
+    private fun initOnBind(): IBinder? {
+        Log.d(APP_TAG, "PlayerService - onBind is called")
+        return mBinder
+    }
+
+    private fun initOnStartCommand(): Int {
+        Log.d(APP_TAG, "PlayerService - onStartCommand is called")
+        // We perform NOT_STICKY flag because, Its possible that our service might crash and we should not restart it since there would be a player with no song
+
+        player.setOnCompletionListener {
+            // Also when the song has completed, We should stop the playing service.
+            stopSelf()
+        }
+
+        return START_NOT_STICKY
+    }
+
+    private fun initOnUnBind() {
+        Log.d(APP_TAG, "PlayerService - onUnBind is called")
+    }
+
+    private fun initOnDestroy() {
+        Log.d(APP_TAG, "PlayerService - onDestroy is called")
+        player.release()
+    }
+    /**
+     * < ************************** > Init Methods < *****************************>
+     */
+
+
+    /**
+     * < ************************** > Binder class < *****************************>
+     */
+
+    /**
+     * Purpose of binder is to provide reference to our service for our activity
+     */
+    inner class LocalBinder : Binder() {
+        // We return the instance of this class in onBind method
+        val service : PlayerService
+            get() = this@PlayerService
+    }
+    /**
+     * < ************************** > Binder class < *****************************>
+     */
+
+
+
+    /**
+     * < ************************** > Client Methods < *****************************>
+     */
+
+    fun isPlayerPlaying() = player.isPlaying
+
+    fun play(){
+        player.start()
+    }
+
+    fun pause(){
+        player.pause()
+    }
+
+    fun stop(){
+        if(player.isPlaying){
+            player.stop()
+        }
+    }
+
+    fun togglePlayPause(){
+        if(player.isPlaying){ pause() } else{ play() }
+    }
+
+    /**
+     * < ************************** > Client Methods < *****************************>
+     */
+
+}
+```
+**MainActivity.kt**
+
+Notice the code snippet
+```kotlin
+val intent = Intent(this@MainActivity, PlayerService::class.java)
+startService(intent)
+```
+In the larger code
+
+```kotlin
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+
+    // This flag is used to indicate if a service is bounded/unbounded at any particular point in time.
+    private var isServiceBound = false
+    private lateinit var mPlayerService : PlayerService
+
+    /**
+     * < ************************** > LifeCycle Methods < **************************>
+     */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        initOnCreate()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        initOnStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        initOnResume()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        initOnStop()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        initOnDestroy()
+    }
+    /**
+     * < ************************** > LifeCycle Methods < **************************>
+     */
+
+
+    /**
+     * < ************************** > Init Methods < *****************************>
+     */
+    private fun initOnCreate() {
+        Log.d(APP_TAG, "Activity - onCreate is called")
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        setOnClickListeners()
+    }
+
+    private fun initOnStart() {
+        Log.d(APP_TAG, "Activity - onStart is called")
+        bindPlayerService()
+    }
+
+    private fun initOnResume() {
+        Log.d(APP_TAG, "Activity - onResume is called")
+    }
+
+    private fun initOnStop() {
+        Log.d(APP_TAG, "Activity - onStop is called")
+        if(isServiceBound){
+            // We call un-bind only if the service is actually bound
+            unBindPlayerService()
+            // Set the flag to false
+            isServiceBound = false
+        }
+    }
+
+    private fun initOnDestroy() {
+        Log.d(APP_TAG, "Activity - onDestroy is called")
+    }
+    /**
+     * < ************************** > Init Methods < *****************************>
+     */
+
+    /**
+     * < ************************** > User Defined Methods < **********************>
+     */
+    private fun setOnClickListeners() {
+        binding.apply {
+            playAndPauseId.setOnClickListener {
+                if(isServiceBound){
+                    if (mPlayerService.isPlayerPlaying()){
+                        // <-------- Player is playing -------->
+
+                        // Pause the playing player
+                        mPlayerService.pause()
+                        // Indicate next action to be done as play
+                        playAndPauseId.setText(R.string.str_play)
+                    }else{
+                        // <-------- Player is not playing -------->
+
+
+                        // Here we shall make the service STARTED so that even if the activity is in background still the music plays
+                        val intent = Intent(this@MainActivity, PlayerService::class.java)
+                        startService(intent)
+
+                        // Play the paused player
+                        mPlayerService.play()
+                        // Indicate next action to be done as pause
+                        playAndPauseId.setText(R.string.str_pause)
+                    }
+                }
+            }
+            stopId.setOnClickListener {
+
+            }
+        }
+    }
+
+    private fun bindPlayerService() {
+        // BIND_AUTO_CREATE --> Have the service auto created when we bind to it.
+        val service = Intent(this, PlayerService::class.java)
+        bindService(service,serviceConn,Context.BIND_AUTO_CREATE)
+    }
+
+    private fun unBindPlayerService(){
+        unbindService(serviceConn)
+    }
+    /**
+     * < ************************** > User Defined Methods < **********************>
+     */
+
+
+    private val serviceConn = object : ServiceConnection {
+
+        override fun onServiceConnected(name: ComponentName?, iBinder: IBinder?) {
+            Log.d(APP_TAG, "Player Service onServiceConnected")
+            isServiceBound = true
+
+            // Get access to player service using IBinder reference from the service class
+            val localBinder = iBinder as PlayerService.LocalBinder
+            mPlayerService = localBinder.service
+
+            // If the player is playing set the text to pause
+            if (mPlayerService.isPlayerPlaying()){
+                binding.playAndPauseId.setText(R.string.str_pause)
+            }
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            Log.d(APP_TAG, "Player Service onServiceDisconnected")
+            isServiceBound = false
+        }
+
+    }
+}
+```
